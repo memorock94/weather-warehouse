@@ -1,0 +1,44 @@
+services:
+  postgres-dw:
+    image: postgres:15
+    container_name: postgres-dw
+    environment:
+      - POSTGRES_USER=data_eng
+      - POSTGRES_PASSWORD=data_eng
+      - POSTGRES_DB=weather_dw
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+  
+  airflow:
+    build: .
+    container_name: airflow-weather
+    depends_on:
+      - postgres-dw
+    ports:
+      - "8080:8080"
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=SequentialExecutor
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
+    command: standalone
+
+  dashboard:
+    image: python:3.11-slim
+    container_name: streamlit-weather
+    depends_on:
+      - postgres-dw
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./dashboard:/app
+    working_dir: /app
+    command: >
+      sh -c "pip install --no-cache-dir streamlit pandas psycopg2-binary plotly &&
+             streamlit run app.py --server.port=8501 --server.address=0.0.0.0"
+ 
+volumes:
+  pg_data:

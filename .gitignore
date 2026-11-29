@@ -1,0 +1,25 @@
+# Python cache & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Airflow local logs, SQLite DB & runtime configs
+logs/
+*.log
+airflow.db
+airflow.cfg
+webserver_config.py
+standalone_admin_password.txt
+
+# Local staging data (PostgreSQL persists in Docker volume)
+data/*.csv
+data/*.parquet
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
